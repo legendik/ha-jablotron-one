@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -20,6 +20,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          # Tool versions are pinned in this file; there is no requirements file or lockfile.
+          cache-dependency-glob: .github/workflows/ci.yml
       - run: uvx ruff@0.17.6 check --output-format github custom_components tests
       - run: uvx ruff@0.17.6 format --check --diff custom_components tests
 
@@ -29,6 +32,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.0
+        with:
+          cache-dependency-glob: .github/workflows/ci.yml
       - run: uvx --python 3.14 --with aiohttp --with voluptuous pytest -q
 
   hassfest:
