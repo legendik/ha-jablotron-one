@@ -248,7 +248,12 @@ if "homeassistant" not in sys.modules:
         HEAT = "heat"
         AUTO = "auto"
 
+    class HVACAction(enum.Enum):
+        HEATING = "heating"
+        IDLE = "idle"
+
     climate.ClimateEntityFeature = ClimateEntityFeature
+    climate.HVACAction = HVACAction
     climate.HVACMode = HVACMode
     climate.ClimateEntity = type("ClimateEntity", (), {})
 
