@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.1.1](https://github.com/legendik/ha-jablotron-one/compare/v1.1.0...v1.1.1) (2026-11-29)
+
+
+### Bug Fixes
+
+* accept HTTP 204 responses ([#4](https://github.com/legendik/ha-jablotron-one/issues/4)) ([8c685b8](https://github.com/legendik/ha-jablotron-one/commit/8c685b8cf9f0d17b33511b63709cd8629dab5f7c))
+* use integer equitherm offset step ([#5](https://github.com/legendik/ha-jablotron-one/issues/5)) ([4c5b058](https://github.com/legendik/ha-jablotron-one/commit/4c5b058f2127e2af34bdd119abe90b54d8ee930a))
+
 ## [1.1.0](https://github.com/legendik/ha-jablotron-one/compare/v1.0.0...v1.1.0) (2026-11-29)
 
 
