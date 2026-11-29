@@ -11,7 +11,7 @@ The integration is based on the endpoints used by the MyJablotron 8.4 mobile app
 
 | Device family | Cloud service type | Entities |
 |---|---|---|
-| Alarm panel | `JA10`, `JA100`, `JA100F`, `JA100M`, `JA90`, `ATHOS`, `ATHOS2` | programmable gate switches, alarm sections (arm/disarm), thermostat climates |
+| Alarm panel | `JA10`, `JA100`, `JA100F`, `JA100M`, `JA90`, `ATHOS`, `ATHOS2` | programmable gate switches, alarm sections (arm/disarm), thermostat climates (with heating/idle action), thermostat and thermometer temperature sensors |
 | Futura | `FUTURA`, `FUTURA2` | `getDevice.json` / `setDevice.json` climate, temperature, fan power, humidity mode, operating mode, program buttons, room/outdoor/CO2 sensors, room schedules, ventilation temperatures/humidity, airflow levels, consumption/recovered energy, filter clogging, servo states |
 | Volta | `VOLTA`, `TCU` | device mode, circuit mode, regulation type, target/comfort/eco temperature, hysteresis, max water temperature, equitherm slope/offset (only where exposed), weekly circuit schedules, water/outdoor/pressure/pump/CO2/humidity sensors |
 | Ambienta | `AMBIENTA` | circuit mode, regulation type, water temperature, weekly DHW schedule, water temperature sensor |

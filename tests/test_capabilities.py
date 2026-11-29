@@ -227,6 +227,52 @@ def test_futura_entities_from_heating_unit_api() -> None:
     assert f"{DOMAIN}_futura_4_climate" in climate_ids
 
 
+def test_panel_thermometer_is_sensor_only() -> None:
+    """Thermometers get a temperature sensor but no climate; thermostats get both."""
+
+    from jablotron_one import climate, sensor
+
+    coordinator = FakeCoordinator()
+    coordinator.data["services"] = [{"service-id": 10, "service-type": "JA100F"}]
+    coordinator.data["panels"] = {
+        "10": {
+            "thermostats": [
+                {
+                    "object-device-id": "THS-1",
+                    "name": "Bathroom",
+                    "type": "THERMOSTAT",
+                    "state": {"temperature": 21.2, "mode": "MANUAL", "heating-state": "HEATING_ON"},
+                },
+                {
+                    "object-device-id": "THM-2",
+                    "name": "Outside",
+                    "type": "THERMOMETER",
+                    "state": {"temperature": -0.3},
+                },
+            ]
+        }
+    }
+    entry = ConfigEntry()
+    entry.runtime_data = coordinator
+
+    captured_sensor: list = []
+    captured_climate: list = []
+    asyncio.run(sensor.async_setup_entry(None, entry, lambda e: captured_sensor.extend(e)))
+    asyncio.run(climate.async_setup_entry(None, entry, lambda e: captured_climate.extend(e)))
+
+    temps = {
+        e._attr_unique_id: e._attr_native_value
+        for e in captured_sensor
+        if e._attr_unique_id.startswith(f"{DOMAIN}_thermo_")
+    }
+    assert temps == {
+        f"{DOMAIN}_thermo_10_THS-1_temperature": 21.2,
+        f"{DOMAIN}_thermo_10_THM-2_temperature": -0.3,
+    }
+    assert [e._attr_unique_id for e in captured_climate] == [f"{DOMAIN}_thermostat_10_THS-1"]
+    assert captured_climate[0]._attr_hvac_action.value == "heating"
+
+
 def test_alarm_section_entities() -> None:
     """Alarm sections are exposed as alarm control panels."""
 

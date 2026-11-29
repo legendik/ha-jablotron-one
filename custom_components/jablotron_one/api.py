@@ -251,10 +251,12 @@ class JablotronOneClient:
             device_id = state.get("object-device-id")
             if not device_id:
                 continue
+            device = by_id.get(device_id, {})
             result.append(
                 {
                     "object-device-id": device_id,
-                    "name": by_id.get(device_id, {}).get("name", device_id),
+                    "name": device.get("name", device_id),
+                    "type": device.get("type"),
                     "state": state,
                 }
             )

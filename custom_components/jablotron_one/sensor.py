@@ -198,6 +198,16 @@ async def async_setup_entry(
     coordinator: JablotronOneCoordinator = entry.runtime_data
     entities: list[SensorEntity] = []
 
+    for service in coordinator.data.get("services", []):
+        service_id = str(service.get("service-id", ""))
+        service_type = str(service.get("service-type", ""))
+        panel = coordinator.data.get("panels", {}).get(service_id, {})
+        for device in panel.get("thermostats", []):
+            if device.get("object-device-id"):
+                entities.append(
+                    JablotronThermoTemperatureSensor(coordinator, service_id, service_type, device)
+                )
+
     for service_id, heating in coordinator.data.get("devices", {}).items():
         service_type = str(heating.get("service-type", ""))
         # Ambienta is a water heater; its seasonal "Active modes" value is not useful
@@ -322,6 +332,34 @@ async def async_setup_entry(
                         )
 
     async_add_entities(entities)
+
+
+class JablotronThermoTemperatureSensor(JablotronEntity, SensorEntity):
+    """Temperature measured by a panel thermostat or thermometer."""
+
+    _attr_device_class = SensorDeviceClass.TEMPERATURE
+    _attr_state_class = SensorStateClass.MEASUREMENT
+    _attr_native_unit_of_measurement = "°C"
+
+    def __init__(
+        self,
+        coordinator: JablotronOneCoordinator,
+        service_id: str,
+        service_type: str,
+        device: dict[str, Any],
+    ) -> None:
+        super().__init__(coordinator, service_id, service_type)
+        self._device_id = device["object-device-id"]
+        self._attr_unique_id = f"{DOMAIN}_thermo_{service_id}_{self._device_id}_temperature"
+        self._attr_name = device.get("name") or self._device_id
+        self._update_from_data()
+
+    def _update_from_data(self) -> None:
+        value = None
+        for device in self._panel().get("thermostats", []):
+            if device.get("object-device-id") == self._device_id:
+                value = device.get("state", {}).get("temperature")
+        self._attr_native_value = float(value) if isinstance(value, (int, float)) else None
 
 
 class JablotronActiveModesSensor(JablotronEntity, SensorEntity):

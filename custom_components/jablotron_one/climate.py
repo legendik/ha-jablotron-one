@@ -7,6 +7,7 @@ from typing import Any, ClassVar
 from homeassistant.components.climate import (
     ClimateEntity,
     ClimateEntityFeature,
+    HVACAction,
     HVACMode,
 )
 from homeassistant.config_entries import ConfigEntry
@@ -30,6 +31,11 @@ _HVAC_TO_MODE = {
     HVACMode.OFF: "standby",
     HVACMode.HEAT: "manual",
     HVACMode.AUTO: "scheduled",
+}
+_HEATING_STATE_TO_ACTION = {
+    "HEATING_ON": HVACAction.HEATING,
+    "HEATING_OFF": HVACAction.IDLE,
+    "HEATING_BLOCKED": HVACAction.IDLE,
 }
 
 
@@ -70,7 +76,8 @@ async def async_setup_entry(
         panel = coordinator.data.get("panels", {}).get(service_id, {})
         for device in panel.get("thermostats", []):
             device_id = device.get("object-device-id")
-            if device_id:
+            # Thermometers only measure; sensor.py exposes their temperature.
+            if device_id and device.get("type") != "THERMOMETER":
                 entities.append(
                     JablotronThermostatClimate(coordinator, service_id, service_type, device)
                 )
@@ -121,6 +128,7 @@ class JablotronThermostatClimate(JablotronEntity, ClimateEntity):
         self._attr_native_current_temperature = state.get("temperature")
         self._attr_native_target_temperature = state.get("temperature-set")
         self._attr_hvac_mode = _MODE_TO_HVAC.get(str(state.get("mode", "")).upper())
+        self._attr_hvac_action = _HEATING_STATE_TO_ACTION.get(str(state.get("heating-state")))
 
     async def async_set_temperature(self, **kwargs: Any) -> None:
         """Set the target temperature."""
