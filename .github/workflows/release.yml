@@ -1,0 +1,27 @@
+name: Release
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release-please:
+    name: Release Please
+    runs-on: ubuntu-latest
+    steps:
+      # Opens or updates the release PR from Conventional Commits; merging it tags vX.Y.Z and
+      # publishes the GitHub release HACS installs from. PRs opened with GITHUB_TOKEN do not
+      # trigger CI, so set a RELEASE_PLEASE_TOKEN secret (fine-grained PAT) to get checks on them.
+      - uses: googleapis/release-please-action@v5.0.0
+        with:
+          token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}

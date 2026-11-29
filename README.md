@@ -49,8 +49,10 @@ An example dashboard is in `dashboard/jablotron-one.yaml`. Copy it to `config/da
 
 ## Installation
 
-Copy `custom_components/jablotron_one` into HA's `config/custom_components/`, restart HA, then add
-the integration via Settings → Devices & Services. Enter the same username/password as in the
+In HACS, add `https://github.com/legendik/ha-jablotron-one` as a custom repository of type
+**Integration** and install it; HACS installs the latest GitHub release. Without HACS, copy
+`custom_components/jablotron_one` into HA's `config/custom_components/`. Restart HA, then add the
+integration via Settings → Devices & Services. Enter the same username/password as in the
 MyJablotron app and, optionally, the PIN for gate control.
 
 ## Development
@@ -63,22 +65,21 @@ uvx ruff@0.17.6 format custom_components tests
 
 Tests run without Home Assistant core via stubs in `tests/conftest.py`. GitHub Actions
 (`.github/workflows/ci.yml`) runs the same commands plus `hassfest` and the HACS validator on every
-push to `main` and every pull request.
+push to `master` and every pull request.
 
-## Publishing to GitHub / HACS
+## Releasing
 
-Initialise a Git repository in this directory and replace `OWNER` in
-`custom_components/jablotron_one/manifest.json` with your GitHub username, then:
+Releases are automated with [release-please](https://github.com/googleapis/release-please) from
+[Conventional Commits](https://www.conventionalcommits.org/) on `master`:
 
-```bash
-git init && git add . && git commit -m "feat: initial release"
-git remote add origin https://github.com/<you>/ha-jablotron-one.git
-git branch -M main
-git push -u origin main
-```
+1. `fix:` commits bump the patch version, `feat:` the minor version, and breaking changes
+   (`feat!:` or a `BREAKING CHANGE:` footer) the major version.
+2. After each push to `master`, the Release workflow opens or updates a release PR that bumps
+   `version` in `manifest.json` and adds the entries to `CHANGELOG.md`.
+3. Merging that PR tags `vX.Y.Z` and publishes the GitHub release.
 
-For HACS, add `https://github.com/<you>/ha-jablotron-one` as a custom repository of type
-**Integration**. `hacs.json` and `info.md` are already present. Tag a release (`v0.1.0`) when ready.
+Commits typed `chore:`, `ci:`, `docs:`, `test:` or `refactor:` do not trigger a release on their own.
+To force a specific version, add a `Release-As: 2.0.0` footer to a commit.
 
 ## License
 
