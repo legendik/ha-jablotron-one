@@ -143,6 +143,15 @@ def test_ambienta_circuit_patch_uses_namespace() -> None:
     assert call["json"] == {"id": "ch1", "mode": "manual"}
 
 
+def test_no_content_write_is_success() -> None:
+    """Device API writes answer HTTP 204 with an empty body on success."""
+
+    session = FakeSession([FakeResponse({}, status=204)])
+    client = JablotronOneClient(session, "user@example.com", "secret")
+
+    assert asyncio.run(client.async_update_circuit(7, "ch1", "volta", {"equithermOffset": 2})) == {}
+
+
 def test_get_circuits_accepts_raw_list() -> None:
     """The device API returns circuits as a bare list."""
 

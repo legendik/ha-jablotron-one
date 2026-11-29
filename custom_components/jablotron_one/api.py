@@ -98,7 +98,8 @@ class JablotronOneClient:
                     raise RateLimitError(
                         f"Jablotron Cloud rate limit reached: {text[:200]}", seconds
                     )
-                if response.status != 200:
+                # Writes to the device API answer 204 No Content on success.
+                if not 200 <= response.status < 300:
                     raise ApiError(f"Jablotron Cloud returned HTTP {response.status}: {text[:200]}")
                 try:
                     data = json.loads(text) if text else {}
