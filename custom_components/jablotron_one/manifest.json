@@ -1,13 +1,18 @@
 {
   "domain": "jablotron_one",
   "name": "Jablotron One",
-  "categories": ["security_safety.alarm_systems", "climate"],
-  "codeowners": ["@legendik"],
+  "categories": [
+    "security_safety.alarm_systems",
+    "climate"
+  ],
+  "codeowners": [
+    "@legendik"
+  ],
   "config_flow": true,
   "documentation": "https://github.com/legendik/ha-jablotron-one",
   "integration_type": "hub",
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/legendik/ha-jablotron-one/issues",
   "requirements": [],
-  "version": "0.1.0"
+  "version": "1.0.0"
 }
