@@ -83,7 +83,7 @@ NUMBER_DEFINITIONS = {
         "name": "Equitherm offset",
         "min": -10.0,
         "max": 10.0,
-        "step": 0.5,
+        "step": 1.0,
         "bounds": "default",
     },
 }
