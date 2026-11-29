@@ -1,0 +1,79 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connect to MyJablotron",
+        "description": "Enter the credentials you use in the MyJablotron app. The PIN is used for programmable gates and for arming sections; disarming always asks for the code.",
+        "data": {
+          "username": "Username or e-mail",
+          "password": "Password",
+          "pin_code": "PIN code (optional)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in to MyJablotron again",
+        "description": "Jablotron Cloud rejected the stored password for {username}. Enter the current MyJablotron password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to Jablotron Cloud: {detail}",
+      "api_error": "Jablotron Cloud error: {detail}",
+      "invalid_auth": "Invalid username, password or PIN: {detail}"
+    },
+    "abort": {
+      "already_configured": "This account is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  },
+  "entity": {
+    "select": {
+      "device_mode": {
+        "name": "Device mode",
+        "state": {
+          "auto": "Automatic",
+          "winter": "Winter",
+          "summer": "Summer",
+          "standby": "Standby"
+        }
+      },
+      "circuit_mode": {
+        "state": {
+          "manual": "Manual",
+          "scheduled": "Schedule",
+          "standby": "Standby"
+        }
+      },
+      "regulation_type": {
+        "state": {
+          "equitherm": "Equitherm",
+          "spatial": "Room temperature",
+          "constant": "Constant water temperature",
+          "constant_floor": "Constant floor temperature",
+          "constant_air": "Constant air temperature",
+          "intelligent": "Intelligent",
+          "economy": "Economy",
+          "comfort": "Comfort",
+          "fast_heating": "Fast heating"
+        }
+      },
+      "humidity_mode": {
+        "name": "Humidity mode",
+        "state": {
+          "dry": "Dry",
+          "comfort": "Comfort",
+          "humid": "Humid"
+        }
+      },
+      "operating_mode": {
+        "name": "Operating mode",
+        "state": {
+          "manual": "Manual",
+          "scheduled": "Schedule"
+        }
+      }
+    }
+  }
+}

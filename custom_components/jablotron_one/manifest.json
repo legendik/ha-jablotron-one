@@ -1,0 +1,12 @@
+{
+  "domain": "jablotron_one",
+  "name": "Jablotron One",
+  "codeowners": ["@OWNER"],
+  "config_flow": true,
+  "documentation": "https://github.com/OWNER/ha-jablotron-one",
+  "integration_type": "hub",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/OWNER/ha-jablotron-one/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}

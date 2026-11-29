@@ -1,0 +1,549 @@
+title: Jablotron One
+icon: mdi:shield-home
+views:
+  - title: Přehled
+    path: prehled
+    icon: mdi:view-dashboard
+    type: sections
+    max_columns: 4
+    sections:
+      - type: grid
+        title: Zařízení
+        cards:
+          - type: custom:button-card
+            name: Ústředna
+            icon: mdi:alarm-panel
+            show_state: false
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/ustredna
+            styles:
+              card:
+                - border-radius: 14px
+                - background: "linear-gradient(135deg, #1b2a41, #101820)"
+              icon:
+                - color: "#4fc3f7"
+              name:
+                - color: white
+                - font-size: 14px
+          - type: custom:button-card
+            name: Futura
+            icon: mdi:hvac
+            show_state: false
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/futura
+            styles:
+              card:
+                - border-radius: 14px
+                - background: "linear-gradient(135deg, #12332f, #101820)"
+              icon:
+                - color: "#66d9a6"
+              name:
+                - color: white
+                - font-size: 14px
+          - type: custom:button-card
+            name: Volta
+            icon: mdi:water-boiler
+            show_state: false
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/volta
+            styles:
+              card:
+                - border-radius: 14px
+                - background: "linear-gradient(135deg, #3a2a12, #101820)"
+              icon:
+                - color: "#ffb74d"
+              name:
+                - color: white
+                - font-size: 14px
+          - type: custom:button-card
+            name: Delta
+            icon: mdi:home-thermometer
+            show_state: false
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/delta
+            styles:
+              card:
+                - border-radius: 14px
+                - background: "linear-gradient(135deg, #2e2140, #101820)"
+              icon:
+                - color: "#ba9cff"
+              name:
+                - color: white
+                - font-size: 14px
+          - type: custom:button-card
+            name: Ambienta
+            icon: mdi:water
+            show_state: false
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/ambienta
+            styles:
+              card:
+                - border-radius: 14px
+                - background: "linear-gradient(135deg, #123043, #101820)"
+              icon:
+                - color: "#4dd0e1"
+              name:
+                - color: white
+                - font-size: 14px
+      - title: Živý přehled
+        cards:
+          - type: custom:apexcharts-card
+            section_mode: true
+            experimental:
+              disable_config_validation: true
+            header:
+              show: true
+              title: Futura – teploty vzduchu
+              show_states: true
+              colorize_states: true
+            graph_span: 24h
+            series:
+              - entity: sensor.technicka_futura_outdoor_air_temperature
+                name: Venkovní
+                stroke_width: 2
+              - entity: sensor.technicka_futura_supply_air_temperature
+                name: Přiváděný
+                stroke_width: 2
+              - entity: sensor.technicka_futura_extract_air_temperature
+                name: Odváděný
+                stroke_width: 2
+              - entity: sensor.technicka_futura_exhaust_air_temperature
+                name: Odpadní
+                stroke_width: 2
+          - type: custom:apexcharts-card
+            section_mode: true
+            experimental:
+              disable_config_validation: true
+            header:
+              show: true
+              title: Volta – voda a rozdíl
+              show_states: true
+              colorize_states: true
+            graph_span: 24h
+            series:
+              - entity: sensor.technicka_jablotron_volta_2898283_circuit_ch1_water_input
+                name: Výstupní voda
+                stroke_width: 2
+              - entity: sensor.technicka_jablotron_volta_2898283_circuit_ch1_water_return
+                name: Zpátečka
+                stroke_width: 2
+              - entity: sensor.technicka_volta_circuit_ch1_supply_return_delta
+                name: Rozdíl
+                stroke_width: 3
+      - title: Stav a diagnostika
+        cards:
+          - type: entities
+            title: Konektivita
+            entities:
+              - sensor.technicka_futura_cloud_connection
+              - sensor.technicka_volta_connection_status
+              - sensor.technicka_delta_sneberger_connection_status
+              - sensor.technicka_amb_2_connection_status
+              - sensor.technicka_futura_filter_clogging
+              - sensor.technicka_volta_error_events
+              - sensor.technicka_volta_warning_events
+      - title: Rychlé ovládání
+        cards:
+          - type: entities
+            title: Hlavní regulace
+            show_header_toggle: false
+            entities:
+              - entity: climate.technicka_jablotron_futura2_2844056_futura
+              - entity: climate.technicka_jablotron_volta_2898283_circuit_ch1
+              - entity: climate.technicka_jablotron_ambienta_3129689_circuit_dhw
+              - entity: select.technicka_jablotron_futura2_2844056_operating_mode
+              - entity: select.technicka_jablotron_volta_2898283_device_mode
+
+  - title: Ústředna
+    path: ustredna
+    icon: mdi:alarm-panel
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: custom:button-card
+            name: Zpět na přehled
+            icon: mdi:arrow-left
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/prehled
+            styles:
+              card:
+                - background: "rgba(255, 255, 255, 0.05)"
+              name:
+                - color: white
+      - title: Alarmové sekce
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: alarm-control-panel
+                entity: alarm_control_panel.technicka_jablotron_panel_2844346_vnitrek
+              - type: alarm-control-panel
+                entity: alarm_control_panel.technicka_jablotron_panel_2844346_plast
+              - type: alarm-control-panel
+                entity: alarm_control_panel.technicka_jablotron_panel_2844346_venek
+      - title: Programovatelné výstupy
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+              show_header_toggle: false
+            filter:
+              include:
+                - entity_id: /^switch\.technicka_jablotron_panel_2844346_/
+              exclude: []
+            sort:
+              method: name
+      - title: Thermostaty
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: thermostat
+                entity: climate.technicka_jablotron_panel_2844346_koupelna_velka
+              - type: thermostat
+                entity: climate.technicka_jablotron_panel_2844346_koupelna_mala
+              - type: thermostat
+                entity: climate.technicka_jablotron_panel_2844346_technicka
+              - type: thermostat
+                entity: climate.technicka_jablotron_panel_2844346_teplota_venku
+
+  - title: Futura
+    path: futura
+    icon: mdi:hvac
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: custom:button-card
+            name: Zpět na přehled
+            icon: mdi:arrow-left
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/prehled
+            styles:
+              card:
+                - background: "rgba(255, 255, 255, 0.05)"
+              name:
+                - color: white
+      - title: Ovládání
+        cards:
+          - type: thermostat
+            entity: climate.technicka_jablotron_futura2_2844056_futura
+          - type: entities
+            title: Režimy a programy
+            entities:
+              - entity: select.technicka_jablotron_futura2_2844056_operating_mode
+              - entity: select.technicka_jablotron_futura2_2844056_humidity_mode
+              - entity: number.technicka_jablotron_futura2_2844056_temperature
+              - entity: number.technicka_jablotron_futura2_2844056_fan_power
+              - entity: button.technicka_jablotron_futura2_2844056_boost
+              - entity: button.technicka_jablotron_futura2_2844056_circulation
+              - entity: button.technicka_jablotron_futura2_2844056_overpresure
+              - entity: button.technicka_jablotron_futura2_2844056_standby
+      - title: Větrání – teploty a vlhkost
+        cards:
+          - type: custom:apexcharts-card
+            section_mode: true
+            experimental:
+              disable_config_validation: true
+            header:
+              show: true
+              title: Teploty vzduchu (24 h)
+              show_states: true
+              colorize_states: true
+            graph_span: 24h
+            series:
+              - entity: sensor.technicka_futura_outdoor_air_temperature
+                name: Venkovní
+              - entity: sensor.technicka_futura_supply_air_temperature
+                name: Přiváděný
+              - entity: sensor.technicka_futura_extract_air_temperature
+                name: Odváděný
+              - entity: sensor.technicka_futura_exhaust_air_temperature
+                name: Odpadní
+          - type: entities
+            title: Aktuální hodnoty
+            entities:
+              - sensor.technicka_futura_outdoor_air_temperature
+              - sensor.technicka_futura_outdoor_air_humidity
+              - sensor.technicka_futura_supply_air_temperature
+              - sensor.technicka_futura_supply_air_humidity
+              - sensor.technicka_futura_extract_air_temperature
+              - sensor.technicka_futura_extract_air_humidity
+              - sensor.technicka_futura_exhaust_air_temperature
+              - sensor.technicka_futura_exhaust_air_humidity
+              - sensor.technicka_futura_supply_fan_speed
+              - sensor.technicka_futura_extract_fan_speed
+      - title: Energie a provoz
+        cards:
+          - type: custom:apexcharts-card
+            section_mode: true
+            experimental:
+              disable_config_validation: true
+            header:
+              show: true
+              title: Spotřeba a rekuperace (24 h)
+              show_states: true
+              colorize_states: true
+            graph_span: 24h
+            series:
+              - entity: sensor.technicka_futura_unit_power_consumption
+                name: Spotřeba jednotky
+              - entity: sensor.technicka_futura_heating_consumption
+                name: Topení
+              - entity: sensor.technicka_futura_recovered_thermal_energy
+                name: Získaná energie
+          - type: entities
+            title: Konfigurace a stav
+            entities:
+              - sensor.technicka_futura_filter_clogging
+              - sensor.technicka_futura_bypass_servo
+              - sensor.technicka_futura_drying_servo
+              - sensor.technicka_futura_cooling
+              - sensor.technicka_futura_heating
+              - sensor.technicka_futura_bypass
+              - sensor.technicka_futura_radon_protection
+              - sensor.technicka_futura_technical_access
+              - sensor.technicka_futura_cloud_connection
+              - sensor.technicka_futura_last_settings_synchronization
+              - sensor.technicka_futura_firmware_version
+              - sensor.technicka_futura_hardware_revision
+              - sensor.technicka_futura_room_room_0_weekly_schedule
+      - title: Průtoky vzduchu
+        cards:
+          - type: entities
+            entities:
+              - sensor.technicka_futura_airflow_level_1
+              - sensor.technicka_futura_airflow_level_2
+              - sensor.technicka_futura_airflow_level_3
+              - sensor.technicka_futura_airflow_level_4
+              - sensor.technicka_futura_airflow_level_5
+
+  - title: Volta
+    path: volta
+    icon: mdi:water-boiler
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: custom:button-card
+            name: Zpět na přehled
+            icon: mdi:arrow-left
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/prehled
+            styles:
+              card:
+                - background: "rgba(255, 255, 255, 0.05)"
+              name:
+                - color: white
+      - title: Ovládání a nastavení
+        cards:
+          - type: thermostat
+            entity: climate.technicka_jablotron_volta_2898283_circuit_ch1
+          - type: entities
+            title: Režim a ekviterm
+            entities:
+              - select.technicka_jablotron_volta_2898283_device_mode
+              - select.technicka_jablotron_volta_2898283_circuit_ch1_mode
+              - select.technicka_jablotron_volta_2898283_circuit_ch1_regulation_type
+              - number.technicka_jablotron_volta_2898283_circuit_ch1_temperature
+              - number.technicka_jablotron_volta_2898283_circuit_ch1_comfort_temperature
+              - number.technicka_jablotron_volta_2898283_circuit_ch1_eco_temperature
+              - number.technicka_jablotron_volta_2898283_circuit_ch1_equitherm_slope
+              - number.technicka_jablotron_volta_2898283_circuit_ch1_equitherm_offset
+              - number.technicka_jablotron_volta_2898283_circuit_ch1_hysteresis
+              - number.technicka_jablotron_volta_2898283_circuit_ch1_max_water_temperature
+      - title: Voda a rozdíl teplot
+        cards:
+          - type: custom:apexcharts-card
+            section_mode: true
+            experimental:
+              disable_config_validation: true
+            header:
+              show: true
+              title: Výstupní voda / zpátečka / rozdíl
+              show_states: true
+              colorize_states: true
+            graph_span: 24h
+            series:
+              - entity: sensor.technicka_jablotron_volta_2898283_circuit_ch1_water_input
+                name: Výstupní voda
+              - entity: sensor.technicka_jablotron_volta_2898283_circuit_ch1_water_return
+                name: Zpátečka
+              - entity: sensor.technicka_volta_circuit_ch1_supply_return_delta
+                name: Rozdíl
+                stroke_width: 3
+          - type: entities
+            title: Měření
+            entities:
+              - sensor.technicka_volta_circuit_ch1_supply_return_delta
+              - sensor.technicka_jablotron_volta_2898283_circuit_ch1_water_input
+              - sensor.technicka_jablotron_volta_2898283_circuit_ch1_water_return
+              - sensor.technicka_jablotron_volta_2898283_water_temperature
+              - sensor.technicka_jablotron_volta_2898283_water_setpoint
+              - sensor.technicka_jablotron_volta_2898283_water_return
+              - sensor.technicka_jablotron_volta_2898283_pressure
+              - sensor.technicka_jablotron_volta_2898283_circuit_ch1_pump_power
+              - sensor.technicka_jablotron_volta_2898283_circuit_ch1_heating_power
+              - sensor.technicka_jablotron_volta_2898283_circuit_ch1_outdoor_temperature
+      - title: Plán a diagnostika
+        cards:
+          - type: entities
+            entities:
+              - sensor.technicka_volta_circuit_ch1_weekly_schedule
+              - sensor.technicka_jablotron_volta_2898283_circuit_ch1_current_schedule_mode
+              - sensor.technicka_jablotron_volta_2898283_circuit_ch1_default_schedule_mode
+              - sensor.technicka_volta_connection_status
+              - sensor.technicka_volta_connection_type
+              - sensor.technicka_volta_error_events
+              - sensor.technicka_volta_warning_events
+              - sensor.technicka_volta_maintenance_info
+
+  - title: Delta
+    path: delta
+    icon: mdi:home-thermometer
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: custom:button-card
+            name: Zpět na přehled
+            icon: mdi:arrow-left
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/prehled
+            styles:
+              card:
+                - background: "rgba(255, 255, 255, 0.05)"
+              name:
+                - color: white
+      - title: Zony
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: thermostat
+                entity: climate.technicka_jablotron_volta_2902728_pracovna
+              - type: thermostat
+                entity: climate.technicka_jablotron_volta_2902728_obyvak
+              - type: thermostat
+                entity: climate.technicka_jablotron_volta_2902728_hostinsky
+              - type: thermostat
+                entity: climate.technicka_jablotron_volta_2902728_detsky
+              - type: thermostat
+                entity: climate.technicka_jablotron_volta_2902728_loznice
+          - type: custom:apexcharts-card
+            section_mode: true
+            experimental:
+              disable_config_validation: true
+            header:
+              show: true
+              title: Rozdíl výstupní vody a zpátečky podle zón
+              show_states: true
+              colorize_states: true
+            graph_span: 24h
+            series:
+              - entity: sensor.technicka_delta_sneberger_pracovna_supply_return_delta
+                name: Pracovna
+              - entity: sensor.technicka_delta_sneberger_obyvak_supply_return_delta
+                name: Obývák
+              - entity: sensor.technicka_delta_sneberger_hostinsky_supply_return_delta
+                name: Hostinský
+              - entity: sensor.technicka_delta_sneberger_detsky_supply_return_delta
+                name: Dětský
+              - entity: sensor.technicka_delta_sneberger_loznice_supply_return_delta
+                name: Ložnice
+      - title: Nastavení zón
+        cards:
+          - type: custom:auto-entities
+            card:
+              type: entities
+              title: Regulace a teploty
+            filter:
+              include:
+                - entity_id: /^number\.technicka_jablotron_volta_2902728_/
+                - entity_id: /^select\.technicka_jablotron_volta_2902728_/
+              exclude:
+                - entity_id: /device_mode/
+            sort:
+              method: name
+      - title: Plány a diagnostika
+        cards:
+          - type: entities
+            entities:
+              - sensor.technicka_delta_sneberger_pracovna_weekly_schedule
+              - sensor.technicka_delta_sneberger_obyvak_weekly_schedule
+              - sensor.technicka_delta_sneberger_hostinsky_weekly_schedule
+              - sensor.technicka_delta_sneberger_detsky_weekly_schedule
+              - sensor.technicka_delta_sneberger_loznice_weekly_schedule
+              - sensor.technicka_delta_sneberger_connection_status
+              - sensor.technicka_delta_sneberger_error_events
+              - sensor.technicka_delta_sneberger_warning_events
+
+  - title: Ambienta
+    path: ambienta
+    icon: mdi:water
+    type: sections
+    max_columns: 3
+    sections:
+      - type: grid
+        cards:
+          - type: custom:button-card
+            name: Zpět na přehled
+            icon: mdi:arrow-left
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-jablotron-one/prehled
+            styles:
+              card:
+                - background: "rgba(255, 255, 255, 0.05)"
+              name:
+                - color: white
+      - title: Ohřev vody
+        cards:
+          - type: thermostat
+            entity: climate.technicka_jablotron_ambienta_3129689_circuit_dhw
+          - type: entities
+            title: Nastavení
+            entities:
+              - select.technicka_jablotron_ambienta_3129689_circuit_dhw_mode
+              - select.technicka_jablotron_ambienta_3129689_water_regulation_type
+              - number.technicka_jablotron_ambienta_3129689_water_temperature
+              - number.technicka_jablotron_ambienta_3129689_water_comfort_temperature
+              - number.technicka_jablotron_ambienta_3129689_water_eco_temperature
+              - number.technicka_jablotron_ambienta_3129689_water_hysteresis
+              - number.technicka_jablotron_ambienta_3129689_water_max_water_temperature
+      - title: Teplota a plán
+        cards:
+          - type: custom:apexcharts-card
+            section_mode: true
+            experimental:
+              disable_config_validation: true
+            header:
+              show: true
+              title: Teplota vody (24 h)"
+              show_states: true
+              colorize_states: true
+            graph_span: 24h
+            series:
+              - entity: sensor.technicka_jablotron_ambienta_3129689_circuit_dhw_temperature
+                name: Voda
+          - type: entities
+            entities:
+              - sensor.technicka_amb_2_circuit_dhw_weekly_schedule
+              - sensor.technicka_jablotron_ambienta_3129689_circuit_dhw_current_schedule_mode
+              - sensor.technicka_jablotron_ambienta_3129689_circuit_dhw_default_schedule_mode
+              - sensor.technicka_amb_2_regulation_strategy
+              - sensor.technicka_amb_2_connection_status
+              - sensor.technicka_amb_2_connection_type
+              - sensor.technicka_amb_2_error_events
+              - sensor.technicka_amb_2_warning_events

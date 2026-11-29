@@ -1,0 +1,9 @@
+# Add this to Home Assistant configuration.yaml
+lovelace:
+  dashboards:
+    jablotron-one:
+      mode: yaml
+      title: Jablotron One
+      icon: mdi:shield-home
+      filename: dashboards/jablotron-one.yaml
+      show_in_sidebar: true

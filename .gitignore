@@ -1,0 +1,11 @@
+# HACS / custom repository
+
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.venv/
+venv/
+.DS_Store
+*.log

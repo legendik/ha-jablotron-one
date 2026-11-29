@@ -1,0 +1,79 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Připojení k MyJablotron",
+        "description": "Zadejte přihlašovací údaje, které používáte v aplikaci MyJablotron. Kód se používá pro programovatelné výstupy (PG) a zastřežení sekcí; odstřežení vždy vyžaduje zadání kódu.",
+        "data": {
+          "username": "Uživatelské jméno nebo e-mail",
+          "password": "Heslo",
+          "pin_code": "Kód (nepovinné)"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Znovu se přihlaste k MyJablotron",
+        "description": "Jablotron Cloud odmítl uložené heslo pro {username}. Zadejte aktuální heslo k MyJablotron.",
+        "data": {
+          "password": "Heslo"
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Nelze se připojit k Jablotron Cloud: {detail}",
+      "api_error": "Chyba Jablotron Cloud: {detail}",
+      "invalid_auth": "Neplatné uživatelské jméno, heslo nebo kód: {detail}"
+    },
+    "abort": {
+      "already_configured": "Tento účet už je nakonfigurovaný.",
+      "reauth_successful": "Opětovné přihlášení proběhlo úspěšně."
+    }
+  },
+  "entity": {
+    "select": {
+      "device_mode": {
+        "name": "Režim zařízení",
+        "state": {
+          "auto": "Automaticky",
+          "winter": "Zima",
+          "summer": "Léto",
+          "standby": "Pohotovost"
+        }
+      },
+      "circuit_mode": {
+        "state": {
+          "manual": "Ručně",
+          "scheduled": "Podle plánu",
+          "standby": "Pohotovost"
+        }
+      },
+      "regulation_type": {
+        "state": {
+          "equitherm": "Ekvitermní",
+          "spatial": "Podle prostorové teploty",
+          "constant": "Konstantní teplota vody",
+          "constant_floor": "Konstantní teplota podlahy",
+          "constant_air": "Konstantní teplota vzduchu",
+          "intelligent": "Inteligentní",
+          "economy": "Úsporný",
+          "comfort": "Komfortní",
+          "fast_heating": "Rychlý ohřev"
+        }
+      },
+      "humidity_mode": {
+        "name": "Režim vlhkosti",
+        "state": {
+          "dry": "Sucho",
+          "comfort": "Komfort",
+          "humid": "Vlhko"
+        }
+      },
+      "operating_mode": {
+        "name": "Provozní režim",
+        "state": {
+          "manual": "Ručně",
+          "scheduled": "Podle plánu"
+        }
+      }
+    }
+  }
+}

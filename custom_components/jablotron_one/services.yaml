@@ -1,0 +1,24 @@
+set_schedule:
+  name: Set schedule
+  description: Write a weekly schedule to a Jablotron heating circuit or Futura room. For Volta, Ambienta and Delta use a circuit id as target_id and either a list of schedule entries or the object returned by the weekly schedule sensor (only its set list is written; defaultMode is not sent). For Futura use a room id as target_id and a list of data entries or an object with a data list.
+  fields:
+    device_id:
+      name: Device ID
+      description: Cloud service id of the device, e.g. 2844056.
+      required: true
+      example: "2844056"
+      selector:
+        text:
+    target_id:
+      name: Target ID
+      description: Circuit id (Volta, Ambienta, Delta) or Futura room id.
+      required: true
+      example: "ch1"
+      selector:
+        text:
+    schedule:
+      name: Schedule
+      description: Schedule payload. For JLT devices a list of entries or an object with a set list (defaultMode is ignored); for Futura a list of data entries.
+      required: true
+      selector:
+        object:
