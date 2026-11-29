@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/legendik/ha-jablotron-one/compare/v1.0.0...v1.1.0) (2026-11-29)
+
+
+### Features
+
+* add temperature sensors for panel thermostats and thermometers ([#2](https://github.com/legendik/ha-jablotron-one/issues/2)) ([d27e094](https://github.com/legendik/ha-jablotron-one/commit/d27e09484d3e0ed8cd4ec70c0464a2d3a61c39dc))
+
 ## 1.0.0 (2026-11-29)
 
 
