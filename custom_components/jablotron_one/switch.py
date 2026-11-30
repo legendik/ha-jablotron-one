@@ -1,4 +1,4 @@
-"""Programmable gate switches for Jablotron One."""
+"""Programmable gate and Futura setting switches for Jablotron One."""
 
 from __future__ import annotations
 
@@ -14,14 +14,22 @@ from .const import DOMAIN
 from .coordinator import JablotronOneCoordinator
 from .device import JablotronEntity
 
+# Futura settings.extended_properties keys that toggle between "enabled" and "disabled".
+FUTURA_SETTING_SWITCHES = {
+    "radon_protection": ("Radon protection", "mdi:radioactive"),
+    "heating": ("Heating", "mdi:radiator"),
+    "cooling": ("Cooling", "mdi:snowflake"),
+    "bypass": ("Bypass", "mdi:valve"),
+}
+
 
 async def async_setup_entry(
     hass: HomeAssistant, entry: ConfigEntry, async_add_entities: AddEntitiesCallback
 ) -> None:
-    """Set up programmable gate switches."""
+    """Set up programmable gate and Futura setting switches."""
 
     coordinator: JablotronOneCoordinator = entry.runtime_data
-    entities: list[JablotronPgSwitch] = []
+    entities: list[SwitchEntity] = []
 
     for service in coordinator.data.get("services", []):
         service_id = str(service.get("service-id", ""))
@@ -32,6 +40,17 @@ async def async_setup_entry(
             if component_id:
                 entities.append(
                     JablotronPgSwitch(coordinator, service_id, service_type, gate, component_id)
+                )
+
+    for service_id, heating in coordinator.data.get("devices", {}).items():
+        if not heating.get("heating_unit"):
+            continue
+        settings = (heating.get("device") or {}).get("settings") or {}
+        present = settings.get("extended_properties") or {}
+        for key, (name, icon) in FUTURA_SETTING_SWITCHES.items():
+            if key in present:
+                entities.append(
+                    JablotronFuturaSettingSwitch(coordinator, service_id, heating, key, name, icon)
                 )
 
     async_add_entities(entities)
@@ -79,3 +98,47 @@ class JablotronPgSwitch(JablotronEntity, SwitchEntity):
         """Turn the programmable gate off."""
 
         await self._async_set_state("OFF")
+
+
+class JablotronFuturaSettingSwitch(JablotronEntity, SwitchEntity):
+    """An enabled/disabled Futura setting from settings.extended_properties."""
+
+    def __init__(
+        self,
+        coordinator: JablotronOneCoordinator,
+        service_id: str,
+        heating: dict[str, Any],
+        key: str,
+        name: str,
+        icon: str,
+    ) -> None:
+        super().__init__(coordinator, service_id, str(heating.get("service-type", "FUTURA")))
+        self._key = key
+        self._attr_unique_id = f"{DOMAIN}_{service_id}_futura_{key}_switch"
+        self._attr_name = name
+        self._attr_icon = icon
+        self._update_from_data()
+
+    def _update_from_data(self) -> None:
+        settings = (self._heating().get("device") or {}).get("settings") or {}
+        value = (settings.get("extended_properties") or {}).get(self._key)
+        self._attr_is_on = value == "enabled" if value else None
+
+    async def _async_set(self, value: str) -> None:
+        await self.coordinator.client.async_set_heating_unit(
+            self._service_id,
+            self._namespace,
+            self._namespace,
+            {"settings": {"extended_properties": {self._key: value}}},
+        )
+        await self.coordinator.async_refresh_service(self._service_id)
+
+    async def async_turn_on(self, **kwargs: Any) -> None:
+        """Enable the setting."""
+
+        await self._async_set("enabled")
+
+    async def async_turn_off(self, **kwargs: Any) -> None:
+        """Disable the setting."""
+
+        await self._async_set("disabled")
