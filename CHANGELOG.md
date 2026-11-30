@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/legendik/ha-jablotron-one/compare/v1.1.1...v1.2.0) (2026-11-30)
+
+
+### Features
+
+* add Futura heating, cooling, bypass and radon protection switches ([#7](https://github.com/legendik/ha-jablotron-one/issues/7)) ([56f4b32](https://github.com/legendik/ha-jablotron-one/commit/56f4b32778d9b132f93a1b91900ae6ee0f1ff36c))
+
 ## [1.1.1](https://github.com/legendik/ha-jablotron-one/compare/v1.1.0...v1.1.1) (2026-11-29)
 
 
