@@ -51,6 +51,58 @@ class FakeCoordinator:
         self.client = None
 
 
+def test_futura_setting_switches_write_settings() -> None:
+    """Futura setting switches mirror settings and write them via setDevice settings."""
+
+    from jablotron_one import switch
+
+    calls: list = []
+
+    class Client:
+        async def async_set_heating_unit(self, *args):
+            calls.append(args)
+
+    coordinator = FakeCoordinator()
+    coordinator.client = Client()
+    coordinator.async_refresh_service = lambda service_id: asyncio.sleep(0)
+    coordinator.data["devices"] = {
+        "4": {
+            "service-type": "FUTURA2",
+            "namespace": "futura2",
+            "heating_unit": True,
+            "device": {
+                "settings": {
+                    "extended_properties": {
+                        "radon_protection": "disabled",
+                        "heating": "enabled",
+                        "cooling": "disabled",
+                        "bypass": "enabled",
+                        "boost": {"duration_short": 300},
+                    }
+                }
+            },
+        }
+    }
+    entry = ConfigEntry()
+    entry.runtime_data = coordinator
+    captured: list = []
+    asyncio.run(switch.async_setup_entry(None, entry, lambda e: captured.extend(e)))
+
+    switches = {e._attr_unique_id: e for e in captured}
+    assert {uid: e._attr_is_on for uid, e in switches.items()} == {
+        f"{DOMAIN}_4_futura_radon_protection_switch": False,
+        f"{DOMAIN}_4_futura_heating_switch": True,
+        f"{DOMAIN}_4_futura_cooling_switch": False,
+        f"{DOMAIN}_4_futura_bypass_switch": True,
+    }
+    asyncio.run(switches[f"{DOMAIN}_4_futura_radon_protection_switch"].async_turn_on())
+    asyncio.run(switches[f"{DOMAIN}_4_futura_bypass_switch"].async_turn_off())
+    assert [args[3] for args in calls] == [
+        {"settings": {"extended_properties": {"radon_protection": "enabled"}}},
+        {"settings": {"extended_properties": {"bypass": "disabled"}}},
+    ]
+
+
 def test_equitherm_only_created_for_volta() -> None:
     """Ambienta never gets equitherm number entities."""
 

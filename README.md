@@ -12,12 +12,12 @@ The integration is based on the endpoints used by the MyJablotron 8.4 mobile app
 | Device family | Cloud service type | Entities |
 |---|---|---|
 | Alarm panel | `JA10`, `JA100`, `JA100F`, `JA100M`, `JA90`, `ATHOS`, `ATHOS2` | programmable gate switches, alarm sections (arm/disarm), thermostat climates (with heating/idle action), thermostat and thermometer temperature sensors |
-| Futura | `FUTURA`, `FUTURA2` | `getDevice.json` / `setDevice.json` climate, temperature, fan power, humidity mode, operating mode, program buttons, room/outdoor/CO2 sensors, room schedules, ventilation temperatures/humidity, airflow levels, consumption/recovered energy, filter clogging, servo states |
+| Futura | `FUTURA`, `FUTURA2` | `getDevice.json` / `setDevice.json` climate, temperature, fan power, humidity mode, operating mode, program buttons, heating/cooling/bypass/radon protection switches, room/outdoor/CO2 sensors, room schedules, ventilation temperatures/humidity, airflow levels, consumption/recovered energy, filter clogging, servo states |
 | Volta | `VOLTA`, `TCU` | device mode, circuit mode, regulation type, target/comfort/eco temperature, hysteresis, max water temperature, equitherm slope/offset (only where exposed), weekly circuit schedules, water/outdoor/pressure/pump/CO2/humidity sensors |
 | Ambienta | `AMBIENTA` | circuit mode, regulation type, water temperature, weekly DHW schedule, water temperature sensor |
 | AC116 / Aura | `AC116`, `AURA` | device mode select, circuit climates, target temperature, weekly circuit schedules |
 
-Service details (model, firmware, hardware version, serial/registration key) are shown in each device's HA **Device info** page. Futura also exposes cloud connection, settings (heating/cooling/bypass/radon), firmware/hardware revision and last synchronization; JLT devices expose connection status/type, event counts, maintenance info, account role and regulation strategy as diagnostic sensors.
+Service details (model, firmware, hardware version, serial/registration key) are shown in each device's HA **Device info** page. Futura also exposes cloud connection, technical access, firmware/hardware revision and last synchronization; JLT devices expose connection status/type, event counts, maintenance info, account role and regulation strategy as diagnostic sensors.
 
 Schedules are written with the `jablotron_one.set_schedule` service: pass `device_id`, `target_id` (circuit id or Futura room id) and the schedule payload. For JLT devices the payload is a list of entries or an object with a `set` list (`defaultMode` is not written); for Futura it is a list of data entries. The full weekly schedule is also exposed read-only in the attributes of the `*_weekly_schedule` sensor for each circuit/room.
 
