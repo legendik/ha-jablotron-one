@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/legendik/ha-jablotron-one/compare/v1.2.0...v1.2.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* stop asking for the password again after a cloud hiccup ([#9](https://github.com/legendik/ha-jablotron-one/issues/9)) ([a295d69](https://github.com/legendik/ha-jablotron-one/commit/a295d69a11205050b3fa86bf3a5749a47ada64f4))
+
 ## [1.2.0](https://github.com/legendik/ha-jablotron-one/compare/v1.1.1...v1.2.0) (2026-11-30)
 
 
