@@ -30,6 +30,9 @@ from .const import (
 
 _LOGGER = logging.getLogger(__name__)
 
+# Consecutive rejected logins (one per poll) before asking the user for the password again.
+AUTH_FAILURES_BEFORE_REAUTH = 3
+
 
 class JablotronOneCoordinator(DataUpdateCoordinator[dict[str, Any]]):
     """Fetch all Jablotron services, panels and heating devices."""
@@ -42,6 +45,7 @@ class JablotronOneCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         self._services: list[dict[str, Any]] | None = None
         self._next_device_load: dict[str, float] = {}
         self._schedule_cache: dict[str, dict[str, Any]] = {}
+        self._auth_failures = 0
         super().__init__(
             hass,
             _LOGGER,
@@ -108,14 +112,22 @@ class JablotronOneCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                         await self._async_load_device(service_id, service_type) if due else old
                     )
         except AuthenticationError as error:
-            raise ConfigEntryAuthFailed(str(error)) from error
+            self._auth_failures += 1
+            # The cloud sometimes rejects logins during outages; only a persistent rejection (or
+            # one at setup, where HA would otherwise retry forever) means a wrong password.
+            if self.data is None or self._auth_failures >= AUTH_FAILURES_BEFORE_REAUTH:
+                raise ConfigEntryAuthFailed(str(error)) from error
+            raise UpdateFailed(str(error)) from error
         except RateLimitError as error:
+            self._auth_failures = 0
             self._apply_backoff(error.retry_after)
             raise UpdateFailed(str(error)) from error
         except JablotronOneError as error:
+            self._auth_failures = 0
             raise UpdateFailed(str(error)) from error
 
         self.update_interval = self._base_interval
+        self._auth_failures = 0
         self._next_device_load.update(dict.fromkeys(loaded, now + DEVICE_DATA_INTERVAL))
         return {
             "services": services,

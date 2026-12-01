@@ -189,6 +189,29 @@ def test_api_call_relogs_in_once_when_session_expires() -> None:
     ]
 
 
+def test_cloud_faults_during_relogin_are_not_auth_errors() -> None:
+    """A 401 right after a fresh login, or a login without cookie, is not a bad password."""
+
+    session = FakeSession(
+        [
+            FakeResponse({}, cookies={"PHPSESSID": "old"}),
+            FakeResponse({}, status=401),
+            FakeResponse({}, cookies={"PHPSESSID": "new"}),
+            FakeResponse({}, status=401),
+            FakeResponse({}),
+        ]
+    )
+    client = JablotronOneClient(session, "user@example.com", "secret")
+
+    asyncio.run(client.async_login())
+    with pytest.raises(ApiError, match="fresh session") as error:
+        asyncio.run(client.async_get_services())
+    assert not isinstance(error.value, AuthenticationError)
+    with pytest.raises(ApiError, match="PHPSESSID") as error:
+        asyncio.run(client.async_login())
+    assert not isinstance(error.value, AuthenticationError)
+
+
 def test_rate_limit_error_exposes_retry_after() -> None:
     """HTTP 429 carries the Retry-After value for coordinator backoff."""
 
