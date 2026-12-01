@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 
 from homeassistant.config_entries import ConfigEntry
-from jablotron_one.coordinator import JablotronOneCoordinator
+from jablotron_one.coordinator import AUTH_FAILURES_BEFORE_REAUTH, JablotronOneCoordinator
 
 
 class FakeClient:
@@ -160,6 +160,59 @@ def test_rejected_credentials_trigger_reauth() -> None:
 
     coordinator = JablotronOneCoordinator(object(), LoggedOutClient(), ConfigEntry())
 
+    with pytest.raises(ConfigEntryAuthFailed):
+        asyncio.run(coordinator._async_update_data())
+
+
+def test_transient_login_rejection_does_not_trigger_reauth() -> None:
+    """A running entry retries a rejected login a few times before asking for the password."""
+
+    import pytest
+    from homeassistant.exceptions import ConfigEntryAuthFailed
+    from homeassistant.helpers.update_coordinator import UpdateFailed
+    from jablotron_one.api import ApiError, AuthenticationError
+
+    class FlakyLoginClient(FakeClient):
+        logged_in = False
+        reject = True
+        down = False
+
+        async def async_login(self):
+            if self.down == "timeout":
+                raise TimeoutError
+            if self.down:
+                raise ApiError("Cannot reach Jablotron Cloud")
+            if self.reject:
+                raise AuthenticationError("Login rejected: SERVICE_UNAVAILABLE")
+            self.logged_in = True
+
+    client = FlakyLoginClient()
+    coordinator = JablotronOneCoordinator(object(), client, ConfigEntry())
+    coordinator.data = {"panels": {}, "devices": {}}
+
+    for _ in range(AUTH_FAILURES_BEFORE_REAUTH - 1):
+        with pytest.raises(UpdateFailed):
+            asyncio.run(coordinator._async_update_data())
+    client.down = True
+    with pytest.raises(UpdateFailed):  # another kind of error breaks the streak
+        asyncio.run(coordinator._async_update_data())
+    client.down = False
+    for _ in range(AUTH_FAILURES_BEFORE_REAUTH - 1):
+        with pytest.raises(UpdateFailed):
+            asyncio.run(coordinator._async_update_data())
+    client.down = "timeout"
+    with pytest.raises(TimeoutError):  # so does a request timeout
+        asyncio.run(coordinator._async_update_data())
+    client.down = False
+    for _ in range(AUTH_FAILURES_BEFORE_REAUTH - 1):
+        with pytest.raises(UpdateFailed):
+            asyncio.run(coordinator._async_update_data())
+    client.reject = False
+    asyncio.run(coordinator._async_update_data())  # a success resets the count
+    client.logged_in, client.reject = False, True
+    for _ in range(AUTH_FAILURES_BEFORE_REAUTH - 1):
+        with pytest.raises(UpdateFailed):
+            asyncio.run(coordinator._async_update_data())
     with pytest.raises(ConfigEntryAuthFailed):
         asyncio.run(coordinator._async_update_data())
 

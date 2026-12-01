@@ -133,7 +133,8 @@ class JablotronOneClient:
                     break
         if not session_id:
             preview = " ".join(text.split())[:160]
-            raise AuthenticationError(
+            # No cookie is a cloud fault (e.g. a maintenance page), not a rejected password.
+            raise ApiError(
                 "Login response did not contain a PHPSESSID cookie. "
                 f"Response: {preview or '<empty>'}"
             )
@@ -163,7 +164,13 @@ class JablotronOneClient:
             async with self._login_lock:
                 if self._headers.get("Cookie") == marker:
                     await self._async_login_unlocked()
-            data, *_ = await self._request(method, endpoint, payload=payload, namespace=namespace)
+            try:
+                data, *_ = await self._request(
+                    method, endpoint, payload=payload, namespace=namespace
+                )
+            except AuthenticationError as error:
+                # The login just succeeded, so the password is fine; treat it as a cloud hiccup.
+                raise ApiError(f"Jablotron Cloud rejected a fresh session: {error}") from error
         # Many endpoints answer HTTP 200 and report failure (wrong PIN, offline device) in the body.
         if _rejected(data):
             raise ApiError(f"Jablotron Cloud rejected {endpoint}: {_error_detail(data)}")
