@@ -178,6 +178,8 @@ def test_transient_login_rejection_does_not_trigger_reauth() -> None:
         down = False
 
         async def async_login(self):
+            if self.down == "timeout":
+                raise TimeoutError
             if self.down:
                 raise ApiError("Cannot reach Jablotron Cloud")
             if self.reject:
@@ -193,6 +195,13 @@ def test_transient_login_rejection_does_not_trigger_reauth() -> None:
             asyncio.run(coordinator._async_update_data())
     client.down = True
     with pytest.raises(UpdateFailed):  # another kind of error breaks the streak
+        asyncio.run(coordinator._async_update_data())
+    client.down = False
+    for _ in range(AUTH_FAILURES_BEFORE_REAUTH - 1):
+        with pytest.raises(UpdateFailed):
+            asyncio.run(coordinator._async_update_data())
+    client.down = "timeout"
+    with pytest.raises(TimeoutError):  # so does a request timeout
         asyncio.run(coordinator._async_update_data())
     client.down = False
     for _ in range(AUTH_FAILURES_BEFORE_REAUTH - 1):

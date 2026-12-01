@@ -125,6 +125,9 @@ class JablotronOneCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         except JablotronOneError as error:
             self._auth_failures = 0
             raise UpdateFailed(str(error)) from error
+        except TimeoutError:
+            self._auth_failures = 0  # HA reports timeouts itself; only break the streak
+            raise
 
         self.update_interval = self._base_interval
         self._auth_failures = 0
