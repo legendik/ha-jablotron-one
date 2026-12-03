@@ -12,12 +12,19 @@ DEFAULT_TIMEOUT = 20
 
 HEADERS = {
     "x-vendor-id": "JABLOTRON:Jablotron",
-    "x-client-version": "MYJ-PUB-ANDROID-15",
+    "x-client-version": "MYJ-PUB-ANDROID-8.4.0.3211",
+    "x-client-device": "Google|Pixel 7|14",
     "Accept": "application/json",
     "Content-Type": "application/json",
     "Accept-Language": "en",
     "accept-encoding": "*",
 }
+
+# The app sends a different User-Agent per HTTP stack (MyJABLOTRON 8.4.0.3211, decompiled):
+# *.json endpoints go through Volley (ApiInvoker), namespace REST endpoints through OkHttp
+# (clientJLT.ApiClient). The app's static Authorization header is deliberately not sent.
+JSON_ENDPOINT_HEADERS = {"User-Agent": "Swagger-Codegen/1.0.0/android"}
+REST_ENDPOINT_HEADERS = {"User-Agent": "Swagger-Codegen/1.0.0/java"}
 
 # Service types that expose programmable gates and alarm thermostats in the cloud API.
 PANEL_SERVICE_TYPES = frozenset({"JA10", "JA100", "JA100F", "JA100M", "JA90", "ATHOS", "ATHOS2"})

@@ -8,7 +8,13 @@ from typing import Any
 
 import aiohttp
 
-from .const import API_URL, DEFAULT_TIMEOUT, HEADERS
+from .const import (
+    API_URL,
+    DEFAULT_TIMEOUT,
+    HEADERS,
+    JSON_ENDPOINT_HEADERS,
+    REST_ENDPOINT_HEADERS,
+)
 
 
 class JablotronOneError(Exception):
@@ -72,6 +78,9 @@ class JablotronOneClient:
         namespace: str | None = None,
     ) -> tuple[Any, dict[str, str], list[str], str]:
         headers = dict(self._headers)
+        headers.update(
+            JSON_ENDPOINT_HEADERS if endpoint.endswith(".json") else REST_ENDPOINT_HEADERS
+        )
         if namespace:
             headers["x-client-namespace"] = namespace
 
@@ -86,7 +95,16 @@ class JablotronOneClient:
                 header_getall = getattr(response.headers, "getall", None)
                 set_cookies = list(header_getall("Set-Cookie", [])) if header_getall else []
                 text = await response.text()
-                if response.status == 401:
+                try:
+                    data = json.loads(text) if text else {}
+                except ValueError:
+                    data = {}
+                # The app also treats an in-body "http-code": 401 or JLT's "status": "relogin"
+                # (both with HTTP 200) as an expired session.
+                expired = isinstance(data, dict) and (
+                    data.get("http-code") == 401 or data.get("status") == "relogin"
+                )
+                if response.status == 401 or expired:
                     self._logged_in = False
                     raise AuthenticationError("Jablotron Cloud rejected the session.")
                 if response.status == 429:
@@ -101,10 +119,6 @@ class JablotronOneClient:
                 # Writes to the device API answer 204 No Content on success.
                 if not 200 <= response.status < 300:
                     raise ApiError(f"Jablotron Cloud returned HTTP {response.status}: {text[:200]}")
-                try:
-                    data = json.loads(text) if text else {}
-                except ValueError:
-                    data = {}
                 if not isinstance(data, (dict, list)):
                     data = {}
                 return data, cookies, set_cookies, text
@@ -131,6 +145,12 @@ class JablotronOneClient:
                         break
                 if session_id:
                     break
+        if not session_id:
+            # The app does the same: it sends its stored cookie with the login and keeps it when
+            # the reply has no Set-Cookie (the server then authorised the session we sent).
+            sent = self._headers.get("Cookie", "")
+            if sent.startswith("PHPSESSID="):
+                session_id = sent.removeprefix("PHPSESSID=")
         if not session_id:
             preview = " ".join(text.split())[:160]
             # No cookie is a cloud fault (e.g. a maintenance page), not a rejected password.
