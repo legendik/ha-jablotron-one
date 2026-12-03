@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.2](https://github.com/legendik/ha-jablotron-one/compare/v1.2.1...v1.2.2) (2026-12-03)
+
+
+### Bug Fixes
+
+* better relogin ([#11](https://github.com/legendik/ha-jablotron-one/issues/11)) ([e74dcba](https://github.com/legendik/ha-jablotron-one/commit/e74dcbaa39be73e0bb33f299eeeb24b2bd6589ef))
+
 ## [1.2.1](https://github.com/legendik/ha-jablotron-one/compare/v1.2.0...v1.2.1) (2026-12-01)
 
 
